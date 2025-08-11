@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Snake Game</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background-color: #111;
+      height: 100vh;
+    }
+
+    h2 {
+      color: white;
+      margin-bottom: 20px;
+    }
+
+    .box {
+      height: 500px;
+      width: 500px;
+      background-color: rgb(30, 203, 30);
+      border: 2px solid black;
+      display: grid;
+      grid-template-rows: repeat(18, 1fr);
+      grid-template-columns: repeat(18, 1fr);
+    }
+
+    .head {
+      background-color: blue;
+    }
+
+    .snake {
+      background-color: red;
+    }
+
+    .food {
+      background-color: orange;
+    }
+  </style>
+</head>
+<body>
+  <h2>Snake Game</h2>
+  <div class="box" id="board"></div>
+
+  <script>
+    let inputDir = { x: 0, y: 0 };
+    let speed = 3;
+    let lastPaintTime = 0;
+    let snakeArr = [{ x: 13, y: 15 }];
+    let food = { x: 6, y: 7 };
+
+    const board = document.getElementById("board");
+
+    function main(ctime) {
+      window.requestAnimationFrame(main);
+      if ((ctime - lastPaintTime) / 1000 < 1 / speed) return;
+      lastPaintTime = ctime;
+      gameEngine();
+    }
+
+    window.requestAnimationFrame(main);
+
+    // Controls
+    window.addEventListener("keydown", e => {
+      switch (e.key) {
+        case "ArrowUp":
+          if (inputDir.y !== 1) inputDir = { x: 0, y: -1 };
+          break;
+        case "ArrowDown":
+          if (inputDir.y !== -1) inputDir = { x: 0, y: 1 };
+          break;
+        case "ArrowLeft":
+          if (inputDir.x !== 1) inputDir = { x: -1, y: 0 };
+          break;
+        case "ArrowRight":
+          if (inputDir.x !== -1) inputDir = { x: 1, y: 0 };
+          break;
+      }
+    });
+
+    function gameEngine() {
+      // Check if snake has eaten the food
+      if (snakeArr[0].x === food.x && snakeArr[0].y === food.y) {
+        snakeArr.unshift({
+          x: snakeArr[0].x + inputDir.x,
+          y: snakeArr[0].y + inputDir.y
+        });
+        food = {
+          x: Math.floor(Math.random() * 18) + 1,
+          y: Math.floor(Math.random() * 18) + 1
+        };
+      }
+
+      // Move the snake
+      for (let i = snakeArr.length - 2; i >= 0; i--) {
+        snakeArr[i + 1] = { ...snakeArr[i] };
+      }
+      snakeArr[0].x += inputDir.x;
+      snakeArr[0].y += inputDir.y;
+
+      // Game Over logic (collision with wall)
+      if (
+        snakeArr[0].x < 1 ||
+        snakeArr[0].x > 18 ||
+        snakeArr[0].y < 1 ||
+        snakeArr[0].y > 18
+      ) {
+        alert("Game Over! Press OK to restart.");
+        snakeArr = [{ x: 13, y: 15 }];
+        inputDir = { x: 0, y: 0 };
+        food = { x: 6, y: 7 };
+      }
+
+      // Clear the board
+      board.innerHTML = "";
+
+      // Draw the snake
+      snakeArr.forEach((segment, index) => {
+        const snakeElement = document.createElement("div");
+        snakeElement.style.gridRowStart = segment.y;
+        snakeElement.style.gridColumnStart = segment.x;
+        snakeElement.classList.add(index === 0 ? "head" : "snake");
+        board.appendChild(snakeElement);
+      });
+
+      // Draw the food
+      const foodElement = document.createElement("div");
+      foodElement.style.gridRowStart = food.y;
+      foodElement.style.gridColumnStart = food.x;
+      foodElement.classList.add("food");
+      board.appendChild(foodElement);
+    }
+  </script>
+</body>
+</html>
